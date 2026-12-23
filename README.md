@@ -11,12 +11,14 @@ Minimal template project: NIfTI volume rendering with **VTK 9.7.2** + **Qt 6.12.
 ├── vcpkg.json                # dependencies (vcpkg manifest mode)
 ├── vcpkg-configuration.json  # overlay ports
 ├── vcpkg-ports/              # overlay port: vtk 9.7.2
-├── cmake/                    # POST_BUILD helper scripts (PascalCase, CMake convention)
+├── cmake/                    # POST_BUILD and packaging helper scripts
 ├── src/main.cpp
 ├── runtime-data/             # runtime payload, not committed (see its README.md)
 ├── vcpkg_installed/          # built dependencies (not committed, vcpkg default name)
-└── build/                    # build output, disposable (not committed)
-    └── x64-release/bin/      # exe + DLLs + plugins + runtime-data junction
+├── build/                    # build output, disposable (not committed)
+│   └── x64-release/bin/      # exe + DLLs + qt.conf + runtime-data junction
+└── dist/                     # staged release packages (not committed)
+    └── vtk-qt6-app-1.0.0/    # self-contained, ready to inspect and zip
 ```
 
 ## Prerequisites
@@ -53,17 +55,37 @@ overlay port `vcpkg-ports/vtk` (VTK 9.7.2 with `qt` and `dicom` features).
 volume there named `sample-volume.nii.gz` (any public sample or your own scan).
 Without it the project still builds and runs, but the viewer shows an empty scene.
 
-## Run
+## Run (how the exe finds Qt)
 
 Executable: `build/<config>/bin/vtk-qt6-app.exe`.
 
-- Dependency DLLs are copied next to the exe at build time (vcpkg applocal).
-- Qt plugins are deployed next to the exe at build time (POST_BUILD,
-  `cmake/DeployQtPlugins.cmake`); only changed files are copied. windeployqt is not
-  needed (its `--debug` mode is incompatible with the vcpkg layout).
+- Dependency DLLs are copied next to the exe at build time (vcpkg applocal), plus the
+  few DLLs only plugins need (`cmake/DeployQtRuntimeDlls.cmake`).
+- Plugins and QML are NOT copied: a generated `bin/qt.conf` points Qt at the shared
+  tree, config-aware (debug half for Debug, release half for Release). This keeps QML
+  projects cheap (no per-config copy of the big qml tree) but means a build-tree exe
+  needs the tree present at run time.
 - `runtime-data` next to the exe is a junction to the root `runtime-data/`, created at
   build time. The app looks for data beside the exe, so launches work from Qt Creator,
   from cmd and by double click, without setting a working directory.
+
+For a QML project add `--qmldir <your qml sources>` to the windeployqt call in
+`cmake/PackageRelease.cmake` so packages get the minimal QML set; the dev-time qt.conf
+already covers QML imports from the tree.
+
+## Package a release for distribution
+
+```bat
+cmake --build --preset x64-release --target package
+```
+
+Stages a self-contained folder `dist/vtk-qt6-app-<version>/` (version comes from
+`project(... VERSION ...)`): exe + windeployqt DLL/plugin closure + `runtime-data/`.
+`qt.conf` is deliberately absent - windeployqt patches Qt6Core.dll for relative lookup,
+and a shipped qt.conf would point at the developer's tree and break the install.
+The staging dir is regenerated on every run; nothing is archived - inspect the folder,
+then zip it yourself. In Qt Creator the same is available as the `package` build target.
+Release-only: the script refuses to run in Debug.
 
 ## Qt Creator
 

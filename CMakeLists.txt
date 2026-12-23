@@ -9,7 +9,7 @@ if(NOT DEFINED VCPKG_INSTALLED_DIR)
   set(VCPKG_INSTALLED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg_installed" CACHE PATH "")
 endif()
 
-project(vtk-qt6-app LANGUAGES CXX)
+project(vtk-qt6-app VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -47,6 +47,17 @@ vtk_module_autoinit(
   MODULES ${VTK_LIBRARIES}
 )
 
+set(QT_TREE "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
+
+# Plugins and QML load from the shared tree; the debug and release halves differ,
+# so these paths must follow the build configuration.
+file(GENERATE OUTPUT "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/qt.conf" CONTENT
+"[Paths]
+Prefix=${QT_TREE}
+Plugins=$<IF:$<CONFIG:Debug>,debug/Qt6/plugins,Qt6/plugins>
+Qml2Imports=$<IF:$<CONFIG:Debug>,debug/Qt6/qml,Qt6/qml>
+")
+
 # Junction rather than a copy: all configurations share one runtime-data dir.
 file(TO_NATIVE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/runtime-data" RUNTIME_DATA_DIR)
 add_custom_command(TARGET vtk-qt6-app POST_BUILD
@@ -56,12 +67,26 @@ add_custom_command(TARGET vtk-qt6-app POST_BUILD
           -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/MakeJunction.cmake"
 )
 
-# vcpkg applocal copies DLLs but not Qt plugins, and windeployqt --debug
-# cannot handle vcpkg's split debug/release tree.
+# DLL deps of tree-loaded plugins are resolved by the Windows loader, not by Qt,
+# so they must sit next to the exe; applocal misses them (the exe does not link them).
 add_custom_command(TARGET vtk-qt6-app POST_BUILD
   COMMAND ${CMAKE_COMMAND}
-          "-DQT_TREE=${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}"
+          "-DQT_TREE=${QT_TREE}"
           "-DCONFIG=$<CONFIG>"
           "-DDEST=$<TARGET_FILE_DIR:vtk-qt6-app>"
-          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/DeployQtPlugins.cmake"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/DeployQtRuntimeDlls.cmake"
+)
+
+# Release-only staging for distribution: dist/<name>-<version>, never ships qt.conf.
+add_custom_target(package
+  COMMAND ${CMAKE_COMMAND}
+          "-DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+          "-DBIN_DIR=${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
+          "-DQT_TREE=${QT_TREE}"
+          "-DAPP_NAME=${PROJECT_NAME}"
+          "-DVERSION=${PROJECT_VERSION}"
+          "-DCONFIG=$<CONFIG>"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/PackageRelease.cmake"
+  DEPENDS vtk-qt6-app
+  COMMENT "Staging release package in dist/${PROJECT_NAME}-${PROJECT_VERSION}"
 )
