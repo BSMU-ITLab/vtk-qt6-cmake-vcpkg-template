@@ -1,0 +1,6 @@
+build/
+vcpkg_installed/
+CMakeUserPresets.json
+.qtcreator/
+runtime-data/*
+!runtime-data/README.md
