@@ -1,4 +1,4 @@
-# Stage a distributable release: exe + windeployqt closure + runtime-data.
+# Stage a distributable release: both exes + windeployqt closure + runtime-data.
 # qt.conf must never ship (it points at the developer's tree). vcpkg builds Qt
 # relocatable, so Qt6Core.dll already resolves paths relative to itself and
 # windeployqt leaves it unchanged. No archiving here: inspect, then zip.
@@ -28,6 +28,10 @@ endif()
 if(EXISTS "${STAGING}/qt.conf")
   file(REMOVE "${STAGING}/qt.conf")
 endif()
+
+# Console twin for on-site diagnostics; same link closure as the GUI exe,
+# so the single windeployqt pass above covers both.
+file(COPY_FILE "${BIN_DIR}/${APP_NAME}-c.exe" "${STAGING}/${APP_NAME}-c.exe")
 
 file(GLOB payload "${SRC_DIR}/runtime-data/*")
 list(LENGTH payload payload_count)

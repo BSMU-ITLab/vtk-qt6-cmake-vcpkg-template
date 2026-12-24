@@ -83,14 +83,14 @@ cmake --build --preset x64-release --target package
 ```
 
 Stages a self-contained folder `dist/vtk-qt6-app-<version>/` (version comes from
-`project(... VERSION ...)`): exe + windeployqt DLL/plugin closure + `runtime-data/`.
+`project(... VERSION ...)`): both exes + windeployqt DLL/plugin closure + `runtime-data/`.
 `qt.conf` is deliberately absent - a shipped qt.conf would point at the developer's
 tree and break the install. vcpkg builds Qt relocatable, so Qt6Core.dll already
 resolves paths relative to itself and windeployqt leaves it unchanged.
 The staging dir is regenerated on every run; nothing is archived - inspect the folder,
 then zip it yourself. In Qt Creator the same is available as the `package` build target.
-Release-only: the script refuses to run in Debug. The console twin `-c` is not staged -
-it is a dev-time diagnostics tool.
+Release-only: the script refuses to run in Debug. The console twin `-c` ships too:
+run it on the target machine to see Qt/VTK warnings when something misbehaves.
 
 ## Qt Creator
 
