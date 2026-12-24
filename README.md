@@ -6,19 +6,19 @@ Minimal template project: NIfTI volume rendering with **VTK 9.7.2** + **Qt 6.12.
 ## Layout
 
 ```
-├── CMakeLists.txt            # project logic
-├── CMakePresets.json         # build recipes: x64-debug, x64-release
-├── vcpkg.json                # dependencies (vcpkg manifest mode)
-├── vcpkg-configuration.json  # overlay ports
-├── vcpkg-ports/              # overlay port: vtk 9.7.2
-├── cmake/                    # POST_BUILD and packaging helper scripts
-├── src/main.cpp
-├── runtime-data/             # runtime payload, not committed (see its README.md)
-├── vcpkg_installed/          # built dependencies (not committed, vcpkg default name)
-├── build/                    # build output, disposable (not committed)
-│   └── x64-release/bin/      # exe + DLLs + qt.conf + runtime-data junction
-└── dist/                     # staged release packages (not committed)
-    └── vtk-qt6-app-1.0.0/    # self-contained, ready to inspect and zip
+CMakeLists.txt            # project logic
+CMakePresets.json         # build recipes: x64-debug, x64-release
+vcpkg.json                # dependencies (vcpkg manifest mode)
+vcpkg-configuration.json  # overlay ports
+vcpkg-ports/              # overlay port: vtk 9.7.2
+cmake/                    # POST_BUILD and packaging helper scripts
+src/main.cpp
+runtime-data/             # runtime payload, not committed (see its README.md)
+vcpkg_installed/          # built dependencies (not committed, vcpkg default name)
+build/                    # build output, disposable (not committed)
+    x64-release/bin/      # exe + DLLs + qt.conf + runtime-data junction
+dist/                     # staged release packages (not committed)
+    vtk-qt6-app-1.0.0/    # self-contained, ready to inspect and zip
 ```
 
 ## Prerequisites
