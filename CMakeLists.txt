@@ -20,6 +20,10 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGLWidgets)
 
+# Q_OBJECT classes added on top of the template need moc; without AUTOMOC
+# they fail to link (missing meta-object symbols).
+qt_standard_project_setup()
+
 find_package(VTK REQUIRED COMPONENTS
   CommonCore
   CommonDataModel
