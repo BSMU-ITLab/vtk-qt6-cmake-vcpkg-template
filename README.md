@@ -6,6 +6,7 @@ Minimal template project: NIfTI volume rendering with **VTK 9.7.2** + **Qt 6.12.
 ## Layout
 
 ```
+LICENSE                   # BSD-3-Clause license text
 CMakeLists.txt            # project logic
 CMakePresets.json         # build recipes: x64-debug, x64-release
 vcpkg.json                # dependencies (vcpkg manifest mode)
@@ -101,3 +102,8 @@ remain the source of truth for command-line builds and other IDEs.
 
 To debug inside Creator, install "Debugging Tools for Windows" (Windows SDK component)
 and point the kit's Debugger at `cdb.exe`.
+
+## License
+
+BSD-3-Clause - see [LICENSE](LICENSE). Covers the template code itself;
+dependencies (Qt, VTK, ...) keep their own licenses.
