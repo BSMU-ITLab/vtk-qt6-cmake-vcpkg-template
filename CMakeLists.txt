@@ -11,6 +11,11 @@ endif()
 
 project(vtk-qt6-app VERSION 1.0.0 LANGUAGES CXX)
 
+# User-visible name lives here only; the exe name derives from it (spaces -> hyphens)
+# and the version comes from project() above. Nothing else hardcodes either.
+set(APP_DISPLAY_NAME "VTK Qt6 App")
+string(REPLACE " " "-" APP_EXE_NAME "${APP_DISPLAY_NAME}")
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -38,9 +43,19 @@ find_package(VTK REQUIRED COMPONENTS
   RenderingVolumeOpenGL2
 )
 
-add_executable(vtk-qt6-app src/main.cpp)
+# Version resource: Explorer Properties shows the version even if the file is renamed.
+configure_file(src/app.rc.in "${CMAKE_CURRENT_BINARY_DIR}/app.rc" @ONLY)
+
+add_executable(vtk-qt6-app src/main.cpp "${CMAKE_CURRENT_BINARY_DIR}/app.rc")
 # GUI subsystem: no console window beside the app; the -c twin shows warnings.
-set_target_properties(vtk-qt6-app PROPERTIES WIN32_EXECUTABLE TRUE)
+set_target_properties(vtk-qt6-app PROPERTIES
+  WIN32_EXECUTABLE TRUE
+  OUTPUT_NAME "${APP_EXE_NAME}-${PROJECT_VERSION}"
+)
+target_compile_definitions(vtk-qt6-app PRIVATE
+  APP_DISPLAY_NAME="${APP_DISPLAY_NAME}"
+  APP_VERSION="${PROJECT_VERSION}"
+)
 
 target_link_libraries(vtk-qt6-app PRIVATE
   Qt6::Core
@@ -52,7 +67,14 @@ target_link_libraries(vtk-qt6-app PRIVATE
 
 # Console twin: same sources, console subsystem, so Qt/VTK warnings are visible.
 # Shares bin/ with the GUI exe and reuses its deployed DLLs, qt.conf and junction.
-add_executable(vtk-qt6-app-c src/main.cpp)
+add_executable(vtk-qt6-app-c src/main.cpp "${CMAKE_CURRENT_BINARY_DIR}/app.rc")
+set_target_properties(vtk-qt6-app-c PROPERTIES
+  OUTPUT_NAME "${APP_EXE_NAME}-${PROJECT_VERSION}-c"
+)
+target_compile_definitions(vtk-qt6-app-c PRIVATE
+  APP_DISPLAY_NAME="${APP_DISPLAY_NAME}"
+  APP_VERSION="${PROJECT_VERSION}"
+)
 target_link_libraries(vtk-qt6-app-c PRIVATE
   Qt6::Core
   Qt6::Gui
@@ -99,15 +121,16 @@ add_custom_command(TARGET vtk-qt6-app POST_BUILD
 )
 
 # Release-only staging for distribution: dist/<name>-<version>, never ships qt.conf.
+# APP_NAME is the exe base name (not the CMake project name); the script appends the version.
 add_custom_target(package
   COMMAND ${CMAKE_COMMAND}
           "-DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
           "-DBIN_DIR=${CMAKE_RUNTIME_OUTPUT_DIRECTORY}"
           "-DQT_TREE=${QT_TREE}"
-          "-DAPP_NAME=${PROJECT_NAME}"
+          "-DAPP_NAME=${APP_EXE_NAME}"
           "-DVERSION=${PROJECT_VERSION}"
           "-DCONFIG=$<CONFIG>"
           -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/PackageRelease.cmake"
   DEPENDS vtk-qt6-app
-  COMMENT "Staging release package in dist/${PROJECT_NAME}-${PROJECT_VERSION}"
+  COMMENT "Staging release package in dist/${APP_EXE_NAME}-${PROJECT_VERSION}"
 )

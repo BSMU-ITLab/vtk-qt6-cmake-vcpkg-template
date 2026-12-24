@@ -7,17 +7,18 @@ if(NOT CONFIG STREQUAL "Release")
 endif()
 
 set(STAGING "${SRC_DIR}/dist/${APP_NAME}-${VERSION}")
+set(EXE_NAME "${APP_NAME}-${VERSION}")
 # Staging is fully regenerated so stale files cannot leak into a package.
 file(REMOVE_RECURSE "${STAGING}")
 file(MAKE_DIRECTORY "${STAGING}")
-file(COPY_FILE "${BIN_DIR}/${APP_NAME}.exe" "${STAGING}/${APP_NAME}.exe")
+file(COPY_FILE "${BIN_DIR}/${EXE_NAME}.exe" "${STAGING}/${EXE_NAME}.exe")
 
 execute_process(
   COMMAND ${CMAKE_COMMAND} -E env "PATH=${QT_TREE}/bin;$ENV{PATH}"
           "${QT_TREE}/tools/Qt6/bin/windeployqt.exe"
           --release --no-translations --no-compiler-runtime
           --no-system-d3d-compiler --no-system-dxc-compiler --no-opengl-sw
-          "${STAGING}/${APP_NAME}.exe"
+          "${STAGING}/${EXE_NAME}.exe"
   RESULT_VARIABLE result
 )
 if(NOT result EQUAL 0)
@@ -31,7 +32,7 @@ endif()
 
 # Console twin for on-site diagnostics; same link closure as the GUI exe,
 # so the single windeployqt pass above covers both.
-file(COPY_FILE "${BIN_DIR}/${APP_NAME}-c.exe" "${STAGING}/${APP_NAME}-c.exe")
+file(COPY_FILE "${BIN_DIR}/${EXE_NAME}-c.exe" "${STAGING}/${EXE_NAME}-c.exe")
 
 file(GLOB payload "${SRC_DIR}/runtime-data/*")
 list(LENGTH payload payload_count)

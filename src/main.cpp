@@ -31,8 +31,12 @@ int main(int argc, char* argv[])
     QApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
     QApplication app(argc, argv);
+    // Injected by CMake from APP_DISPLAY_NAME and project() VERSION - single source.
+    QApplication::setApplicationName(QStringLiteral(APP_DISPLAY_NAME));
+    QApplication::setApplicationVersion(QStringLiteral(APP_VERSION));
 
     QMainWindow mainWindow;
+    mainWindow.setWindowTitle(QStringLiteral(APP_DISPLAY_NAME " " APP_VERSION));
     mainWindow.resize(1024, 768);
 
     auto* mdiArea = new QMdiArea(&mainWindow);

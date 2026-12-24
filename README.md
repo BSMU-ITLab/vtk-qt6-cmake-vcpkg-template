@@ -19,7 +19,7 @@ vcpkg_installed/          # built dependencies (not committed, vcpkg default nam
 build/                    # build output, disposable (not committed)
     x64-release/bin/      # exes + DLLs + qt.conf + runtime-data junction
 dist/                     # staged release packages (not committed)
-    vtk-qt6-app-1.0.0/    # self-contained, ready to inspect and zip
+    VTK-Qt6-App-1.0.0/    # self-contained, ready to inspect and zip
 ```
 
 ## Prerequisites
@@ -58,9 +58,12 @@ Without it the project still builds and runs, but the viewer shows an empty scen
 
 ## Run (how the exe finds Qt)
 
-Executables (both in `build/<config>/bin/`): `vtk-qt6-app.exe` - GUI subsystem,
-no console window; `vtk-qt6-app-c.exe` - console subsystem, the same app with a
-console showing Qt/VTK warnings. Both share the DLLs, qt.conf and junction below.
+Executables (both in `build/<config>/bin/`): `VTK-Qt6-App-<version>.exe` - GUI
+subsystem, no console window; `VTK-Qt6-App-<version>-c.exe` - console subsystem,
+the same app with a console showing Qt/VTK warnings. Both share the DLLs, qt.conf
+and junction below. The window title shows the app name and version; the version
+is also embedded in the exe (Properties -> Details). Name and version have a single
+source in `CMakeLists.txt` (`APP_DISPLAY_NAME` and `project(... VERSION ...)`).
 
 - Dependency DLLs are copied next to the exe at build time (vcpkg applocal), plus the
   few DLLs only plugins need (`cmake/DeployQtRuntimeDlls.cmake`).
@@ -82,7 +85,7 @@ already covers QML imports from the tree.
 cmake --build --preset x64-release --target package
 ```
 
-Stages a self-contained folder `dist/vtk-qt6-app-<version>/` (version comes from
+Stages a self-contained folder `dist/VTK-Qt6-App-<version>/` (version comes from
 `project(... VERSION ...)`): both exes + windeployqt DLL/plugin closure + `runtime-data/`.
 `qt.conf` is deliberately absent - a shipped qt.conf would point at the developer's
 tree and break the install. vcpkg builds Qt relocatable, so Qt6Core.dll already
