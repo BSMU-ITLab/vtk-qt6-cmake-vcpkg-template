@@ -39,6 +39,8 @@ find_package(VTK REQUIRED COMPONENTS
 )
 
 add_executable(vtk-qt6-app src/main.cpp)
+# GUI subsystem: no console window beside the app; the -c twin shows warnings.
+set_target_properties(vtk-qt6-app PROPERTIES WIN32_EXECUTABLE TRUE)
 
 target_link_libraries(vtk-qt6-app PRIVATE
   Qt6::Core
@@ -48,8 +50,21 @@ target_link_libraries(vtk-qt6-app PRIVATE
   ${VTK_LIBRARIES}
 )
 
+# Console twin: same sources, console subsystem, so Qt/VTK warnings are visible.
+# Shares bin/ with the GUI exe and reuses its deployed DLLs, qt.conf and junction.
+add_executable(vtk-qt6-app-c src/main.cpp)
+target_link_libraries(vtk-qt6-app-c PRIVATE
+  Qt6::Core
+  Qt6::Gui
+  Qt6::Widgets
+  Qt6::OpenGLWidgets
+  ${VTK_LIBRARIES}
+)
+# Building only -c must still run the GUI target's POST_BUILD deploy steps.
+add_dependencies(vtk-qt6-app-c vtk-qt6-app)
+
 vtk_module_autoinit(
-  TARGETS vtk-qt6-app
+  TARGETS vtk-qt6-app vtk-qt6-app-c
   MODULES ${VTK_LIBRARIES}
 )
 

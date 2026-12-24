@@ -17,7 +17,7 @@ src/main.cpp
 runtime-data/             # runtime payload, not committed (see its README.md)
 vcpkg_installed/          # built dependencies (not committed, vcpkg default name)
 build/                    # build output, disposable (not committed)
-    x64-release/bin/      # exe + DLLs + qt.conf + runtime-data junction
+    x64-release/bin/      # exes + DLLs + qt.conf + runtime-data junction
 dist/                     # staged release packages (not committed)
     vtk-qt6-app-1.0.0/    # self-contained, ready to inspect and zip
 ```
@@ -58,7 +58,9 @@ Without it the project still builds and runs, but the viewer shows an empty scen
 
 ## Run (how the exe finds Qt)
 
-Executable: `build/<config>/bin/vtk-qt6-app.exe`.
+Executables (both in `build/<config>/bin/`): `vtk-qt6-app.exe` - GUI subsystem,
+no console window; `vtk-qt6-app-c.exe` - console subsystem, the same app with a
+console showing Qt/VTK warnings. Both share the DLLs, qt.conf and junction below.
 
 - Dependency DLLs are copied next to the exe at build time (vcpkg applocal), plus the
   few DLLs only plugins need (`cmake/DeployQtRuntimeDlls.cmake`).
@@ -87,7 +89,8 @@ tree and break the install. vcpkg builds Qt relocatable, so Qt6Core.dll already
 resolves paths relative to itself and windeployqt leaves it unchanged.
 The staging dir is regenerated on every run; nothing is archived - inspect the folder,
 then zip it yourself. In Qt Creator the same is available as the `package` build target.
-Release-only: the script refuses to run in Debug.
+Release-only: the script refuses to run in Debug. The console twin `-c` is not staged -
+it is a dev-time diagnostics tool.
 
 ## Qt Creator
 
