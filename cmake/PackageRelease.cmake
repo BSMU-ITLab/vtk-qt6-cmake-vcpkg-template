@@ -1,6 +1,7 @@
 # Stage a distributable release: exe + windeployqt closure + runtime-data.
-# qt.conf must never ship (it points at the developer's tree); windeployqt patches
-# Qt6Core.dll for relative lookup instead. No archiving here: inspect, then zip.
+# qt.conf must never ship (it points at the developer's tree). vcpkg builds Qt
+# relocatable, so Qt6Core.dll already resolves paths relative to itself and
+# windeployqt leaves it unchanged. No archiving here: inspect, then zip.
 if(NOT CONFIG STREQUAL "Release")
   message(FATAL_ERROR "package is Release-only; build it with the x64-release preset")
 endif()
