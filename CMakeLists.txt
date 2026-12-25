@@ -86,6 +86,17 @@ target_link_libraries(vtk-qt6-app-c PRIVATE
 # Building only -c must still run the GUI target's POST_BUILD deploy steps.
 add_dependencies(vtk-qt6-app-c vtk-qt6-app)
 
+# Strict MSVC hygiene for our own code: /W4 warnings + /permissive- conformance.
+# Qt/VTK headers arrive via <> and are marked external so /W4 stays quiet on them.
+if(MSVC)
+  target_compile_options(vtk-qt6-app PRIVATE
+    /W4 /permissive- /external:anglebrackets /external:W0
+  )
+  target_compile_options(vtk-qt6-app-c PRIVATE
+    /W4 /permissive- /external:anglebrackets /external:W0
+  )
+endif()
+
 vtk_module_autoinit(
   TARGETS vtk-qt6-app vtk-qt6-app-c
   MODULES ${VTK_LIBRARIES}
