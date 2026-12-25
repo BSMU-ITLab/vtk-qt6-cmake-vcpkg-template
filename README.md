@@ -17,7 +17,9 @@ src/main.cpp
 runtime-data/             # runtime payload, not committed (see its README.md)
 vcpkg_installed/          # built dependencies (not committed, vcpkg default name)
 build/                    # build output, disposable (not committed)
+    x64-debug/bin/        # same contents as release, debug binaries
     x64-release/bin/      # exes + DLLs + qt.conf + runtime-data junction
+package.cmd               # double-click launcher for the package target
 dist/                     # staged release packages (not committed)
     VTK-Qt6-App-1.0.0/    # self-contained, ready to inspect and zip
 ```
@@ -91,7 +93,9 @@ Stages a self-contained folder `dist/VTK-Qt6-App-<version>/` (version comes from
 tree and break the install. vcpkg builds Qt relocatable, so Qt6Core.dll already
 resolves paths relative to itself and windeployqt leaves it unchanged.
 The staging dir is regenerated on every run; nothing is archived - inspect the folder,
-then zip it yourself. In Qt Creator the same is available as the `package` build target.
+then zip it yourself. In Qt Creator the same is available as the `package` build target;
+on Windows you can also double-click `package.cmd` in the repo root - it locates MSVC via
+vswhere and runs the same target without a manual developer prompt.
 Release-only: the script refuses to run in Debug. The console twin `-c` ships too:
 run it on the target machine to see Qt/VTK warnings when something misbehaves.
 
