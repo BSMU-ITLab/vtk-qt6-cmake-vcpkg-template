@@ -6,7 +6,6 @@
 #include <QSurfaceFormat>
 
 #include <QVTKOpenGLNativeWidget.h>
-#include <vtkAutoInit.h>
 #include <vtkColorTransferFunction.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkImageData.h>
@@ -17,11 +16,6 @@
 #include <vtkSmartVolumeMapper.h>
 #include <vtkVolume.h>
 #include <vtkVolumeProperty.h>
-
-// VTK 9+ requires explicit initialization of rendering module factories.
-VTK_MODULE_INIT(vtkRenderingOpenGL2)
-VTK_MODULE_INIT(vtkRenderingVolumeOpenGL2)
-VTK_MODULE_INIT(vtkInteractionStyle)
 
 int main(int argc, char* argv[])
 {
