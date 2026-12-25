@@ -28,8 +28,16 @@ dist/                     # staged release packages (not committed)
 
 1. Visual Studio Build Tools (MSVC x64) - the compiler.
 2. CMake >= 3.21 and Ninja (bundled with Build Tools, "C++ CMake tools" component).
-3. [vcpkg](https://github.com/microsoft/vcpkg): clone it, run `bootstrap-vcpkg.bat`,
-   set the `VCPKG_ROOT` environment variable to the clone path (e.g. `C:\vcpkg`).
+3. [vcpkg](https://github.com/microsoft/vcpkg) - the dependency manager:
+
+   ```bat
+   git clone https://github.com/microsoft/vcpkg.git C:\vcpkg
+   C:\vcpkg\bootstrap-vcpkg.bat
+   setx VCPKG_ROOT C:\vcpkg
+   ```
+
+   `C:\vcpkg` is an example path, any location works. `setx` stores the variable
+   permanently; open a new terminal afterwards so CMake and Qt Creator pick it up.
 
 ## Build
 
